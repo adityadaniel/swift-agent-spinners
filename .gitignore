@@ -1,0 +1,20 @@
+# Xcode / Swift
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Example app build artifacts
+Example/build/
+Example/DerivedData/
+Example/*.xcodeproj/xcuserdata/
+Example/*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# SwiftPM resolved (keep Package.resolved for the example app, ignore for the library)
+Package.resolved
