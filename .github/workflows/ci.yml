@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  swift-build-test:
+    name: Swift build + test (SPM)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16.x
+        run: |
+          LATEST=$(for d in /Applications/Xcode_16.*; do [ -d "$d" ] && basename "$d"; done | sort -V | tail -1)
+          echo "Selected $LATEST"
+          sudo xcode-select -s "/Applications/$LATEST/Contents/Developer"
+
+      - name: Show versions
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Build (SPM)
+        run: swift build
+
+      - name: Test (SPM)
+        run: swift test --enable-code-coverage
+
+  ios-simulator:
+    name: iOS Simulator build (library)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16.x
+        run: |
+          LATEST=$(for d in /Applications/Xcode_16.*; do [ -d "$d" ] && basename "$d"; done | sort -V | tail -1)
+          echo "Selected $LATEST"
+          sudo xcode-select -s "/Applications/$LATEST/Contents/Developer"
+
+      - name: Show versions
+        run: xcodebuild -version
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild build \
+            -scheme AgentSpinners \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/derived \
+            CODE_SIGNING_ALLOWED=NO
+
+  example-app-build:
+    name: Example app build (iOS Simulator)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16.x
+        run: |
+          LATEST=$(for d in /Applications/Xcode_16.*; do [ -d "$d" ] && basename "$d"; done | sort -V | tail -1)
+          echo "Selected $LATEST"
+          sudo xcode-select -s "/Applications/$LATEST/Contents/Developer"
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: Example
+        run: xcodegen generate
+
+      - name: Build example app
+        run: |
+          xcodebuild build \
+            -project Example/AgentSpinnersExample.xcodeproj \
+            -scheme AgentSpinnersExample \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/derived-example \
+            CODE_SIGNING_ALLOWED=NO
