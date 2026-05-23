@@ -16,5 +16,8 @@ Example/DerivedData/
 Example/*.xcodeproj/xcuserdata/
 Example/*.xcodeproj/project.xcworkspace/xcuserdata/
 
+# xcodegen-generated project (regenerated locally from project.yml)
+Example/AgentSpinnersExample.xcodeproj/
+
 # SwiftPM resolved (keep Package.resolved for the example app, ignore for the library)
 Package.resolved
