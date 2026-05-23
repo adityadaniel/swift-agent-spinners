@@ -12,5 +12,5 @@
 // and acts as the documented module root.
 
 public enum AgentSpinners {
-    public static let version = "0.0.0"
+    public static let version = "1.0.0"
 }
