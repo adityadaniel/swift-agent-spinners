@@ -55,11 +55,14 @@ private struct _SpinnerCore: View {
         stop()
         guard !frames.isEmpty, interval > 0 else { return }
         let count = frames.count
-        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
-            DispatchQueue.main.async {
-                frameIndex = (frameIndex &+ 1) % count
-            }
+        // Use .common mode so the timer keeps firing while the user is
+        // scrolling. `Timer.scheduledTimer` defaults to .default mode, which
+        // pauses during ScrollView tracking and freezes the animation.
+        let t = Timer(timeInterval: interval, repeats: true) { _ in
+            frameIndex = (frameIndex &+ 1) % count
         }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     private func stop() {
